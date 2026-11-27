@@ -6,6 +6,12 @@ Python 3.13, offline, no dependencies.
 """
 
 import os
+import sys
+
+MIN_LENGTH = 1
+MAX_LENGTH = 1000
+OUTPUT_DIR = "/output"
+OUTPUT_PATH = "/output/entry.txt"
 
 PARAGRAPH = (
     "You are reading this at the end of a long line of other people's hopes, "
@@ -24,9 +30,22 @@ PARAGRAPH = (
 
 
 def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+    length = len(PARAGRAPH)
+    if not MIN_LENGTH <= length <= MAX_LENGTH:
+        print(
+            f"paragraph must be {MIN_LENGTH}-{MAX_LENGTH} characters, "
+            f"got {length}",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
         f.write(PARAGRAPH)
+    with open(OUTPUT_PATH, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != PARAGRAPH:
+        print("output verification failed: entry.txt differs", file=sys.stderr)
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
